@@ -1,0 +1,21 @@
+{
+  "roots": [
+    "api_oficina"
+  ],
+  "packages": [
+    {
+      "name": "api_oficina",
+      "version": "0.0.0",
+      "dependencies": [
+        "mysql_dart"
+      ],
+      "devDependencies": []
+    },
+    {
+      "name": "mysql_dart",
+      "version": "4.0.1",
+      "dependencies": []
+    }
+  ],
+  "configVersion": 1
+}

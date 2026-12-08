@@ -1,0 +1,22 @@
+{
+  "configVersion": 2,
+  "packages": [
+    {
+      "name": "mysql_dart",
+      "rootUri": "file:///C:/Users/1084964/AppData/Local/Pub/Cache/hosted/pub.dev/mysql_dart-4.0.1",
+      "packageUri": "lib/",
+      "languageVersion": "3.6"
+    },
+    {
+      "name": "api_oficina",
+      "rootUri": "../",
+      "packageUri": "lib/",
+      "languageVersion": "3.0"
+    }
+  ],
+  "generator": "pub",
+  "generatorVersion": "3.13.7",
+  "flutterRoot": "file:///C:/flutter",
+  "flutterVersion": "3.47.8",
+  "pubCache": "file:///C:/Users/1084964/AppData/Local/Pub/Cache"
+}

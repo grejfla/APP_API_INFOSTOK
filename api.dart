@@ -25,24 +25,26 @@ Future<void> responder(HttpResponse resposta, int status, Object dados) async {
 }
 
 // ---------------------------------------------------------------------------
-// ESTOQUE
+// PRODUTO
 // ---------------------------------------------------------------------------
 
-Future<Map<String, String>?> lerEstoque(HttpRequest requisicao) async {
+Future<Map<String, dynamic>?> lerProduto(HttpRequest requisicao) async {
   final texto = await utf8.decoder.bind(requisicao).join();
   final dados = jsonDecode(texto);
   if (dados is! Map ||
       dados['NomeProduto'] is! String ||
       dados['MarcaProduto'] is! String ||
       dados['QuantidadeProduto'] is! int ||
-      dados['ValorProduto'] is! double) {
+      dados['ValorProduto'] is! num) {
     return null;
   }
   final produto = (dados['NomeProduto'] as String).trim();
   final marca = (dados['MarcaProduto'] as String).trim();
-  final quantidade = (dados['QuantidadeProduto'] as int).trim();
-  final valor = (dados['ValorProduto'] as double).trim();
-  if (marca.isEmpty || placa.isEmpty || quantidade.isEmpty || valor.isEmpty ) return null;
+  final quantidade = dados['QuantidadeProduto'] as int;
+  final valor = (dados['ValorProduto'] as num).toDouble();
+  if (produto.isEmpty || marca.isEmpty || quantidade < 0 || valor < 0) {
+    return null;
+  }
   return {
     'NomeProduto': produto,
     'MarcaProduto': marca,
@@ -84,7 +86,7 @@ Future<void> atender(HttpRequest requisicao) async {
       }
     }
 
-    Map<String, String>? produto;
+    Map<String, dynamic>? produto;
     if (metodo == 'POST' || metodo == 'PUT') {
       produto = await lerProduto(requisicao);
       if (produto == null) {
@@ -110,15 +112,15 @@ Future<void> atender(HttpRequest requisicao) async {
             'idProduto': int.tryParse(d['idProduto'] ?? '') ?? d['idProduto'],
             'NomeProduto': d['NomeProduto'],
             'MarcaProduto': d['MarcaProduto'],
-            'QuantidadeProduto': d['QuantidadeProduto'],
-            'ValorProduto': d['ValorProduto'],
+            'QuantidadeProduto': int.tryParse(d['QuantidadeProduto'] ?? ''),
+            'ValorProduto': double.tryParse(d['ValorProduto'] ?? ''),
           };
         }).toList();
         await responder(requisicao.response, 200, lista);
         return;
       }
 
-      // GET /carros/:id -> busca um
+      // GET /produto/:id -> busca um
       final resultado = await conexao.execute(
         'SELECT `idProduto`, `NomeProduto`, `MarcaProduto`, `QuantidadeProduto`, `ValorProduto` '
         'FROM `tabelaproduto` WHERE `idProduto` = :id',
@@ -137,8 +139,8 @@ Future<void> atender(HttpRequest requisicao) async {
         'idProduto': int.tryParse(dados['idProduto'] ?? '') ?? dados['idProduto'],
         'NomeProduto': dados['NomeProduto'],
         'MarcaProduto': dados['MarcaProduto'],
-        'QuantidadeProduto': dados['Quantidadeproduto'],
-        'ValorProduto': dados['ValorProduto'],
+        'QuantidadeProduto': int.tryParse(dados['QuantidadeProduto'] ?? ''),
+        'ValorProduto': double.tryParse(dados['ValorProduto'] ?? ''),
       });
       return;
     }
@@ -197,11 +199,11 @@ Future<void> atender(HttpRequest requisicao) async {
 
     if (metodo == 'DELETE') {
       await conexao.execute(
-        'DELETE FROM `tabelaCadastroCarros` WHERE `idCarro` = :id',
+        'DELETE FROM `tabelaproduto` WHERE `idProduto` = :id',
         {'id': id},
       );
       await responder(
-          requisicao.response, 200, {'mensagem': 'Carro excluido.'});
+          requisicao.response, 200, {'mensagem': 'produto excluido.'});
       return;
     }
   } on FormatException {
@@ -230,13 +232,7 @@ Future<void> main() async {
 
   // Aguarda as requisicoes HTTP
   await for (final requisicao in servidor) {
-    // Identifica os segmentos da URL (ignorando barras sobrando)
-    final partes =
-        requisicao.uri.pathSegments.where((s) => s.isNotEmpty).toList();
-
-    // ROTA DE CARROS
-    if (partes.isNotEmpty && partes.first == 'carros') {
-      await atender(requisicao);
-    }
-}
+    // atender() trata a rota /produto e responde 404 para as demais
+    await atender(requisicao);
+  }
 }

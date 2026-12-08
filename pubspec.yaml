@@ -1,0 +1,5 @@
+name: api_oficina
+environment:
+  sdk: ^3.0.0
+dependencies:
+  mysql_dart: ^4.0.1
